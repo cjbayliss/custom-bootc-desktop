@@ -1,5 +1,6 @@
 FROM quay.io/fedora/fedora-bootc:45
 
+# base
 RUN dnf -y install \
         glibc-langpack-en \
         NetworkManager \
@@ -8,6 +9,27 @@ RUN dnf -y install \
         openssh-server \
         rsync \
         wpa_supplicant
+
+# desktop
+RUN dnf -y install \
+        fcitx5 \
+        fcitx5-gtk \
+        foot \
+        j4-dmenu-desktop \
+        jetbrains-mono-fonts \
+        niri \
+        pipewire-alsa \
+        pipewire-pulseaudio \
+        playerctl \
+        waybar \
+        wireplumber \
+        wl-clipboard \
+        wlsunset \
+        wmenu \
+        xdg-desktop-portal-gnome \
+        xdg-desktop-portal-gtk \
+        xsel \
+        xwayland-satellite
 
 # wifi firmware
 RUN dnf -y install \
@@ -33,8 +55,12 @@ RUN dnf -y install \
 RUN mkdir -p /etc/systemd/resolved.conf.d \
     && printf '[Resolve]\nMulticastDNS=yes\n' > /etc/systemd/resolved.conf.d/90-mdns.conf
 
-COPY nftables.nft /etc/sysconfig/nftables.conf
+COPY etc/sysconfig/nftables.nft /etc/sysconfig/nftables.conf
 RUN systemctl enable nftables.service
+
+# system-wide niri + waybar config
+COPY etc/niri/config.kdl /etc/niri/config.kdl
+COPY etc/xdg/waybar/ /etc/xdg/waybar/
 
 RUN systemctl enable sshd.service
 

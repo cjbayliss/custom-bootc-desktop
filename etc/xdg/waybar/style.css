@@ -1,0 +1,58 @@
+* {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 500;
+    font-size: 11px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: #000000;
+    color: #ffffff;
+}
+
+#workspaces button {
+    background: #000000;
+    color: #ffffff;
+    padding: 0 6px;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+    color: #b6a0ff;
+}
+
+#niri/window,
+#memory,
+#network,
+#custom-load,
+#clock {
+    background: #000000;
+    padding: 0 11px;
+}
+
+#niri/window {
+    color: #bfbfbf;
+}
+
+#pulseaudio {
+    background: #000000;
+    color: #ffffff;
+    padding: 0 11px 0 0;
+}
+
+#pulseaudio.muted {
+    color: #ff8059;
+}
+
+#memory {
+    color: #b0d6f5;
+}
+
+#network {
+    color: #6ae4b9;
+}
+
+#clock {
+    color: #f8dec0;
+    text-transform: uppercase;
+}

@@ -1,0 +1,85 @@
+// system-wide niri config, copied to /etc/niri/config.kdl.
+// kdl format: https://kdl.dev — "/-" comments out the following node.
+// full docs: https://niri-wm.github.io/niri/configuration:-introduction
+//
+// anything not set here falls back to niri's built-in defaults
+// (workspaces, preset column widths, screenshot keybinds, animations, ...).
+
+input {
+    keyboard {
+        // empty xkb section: niri fetches the layout from systemd-localed,
+        // so `localectl set-x11-keymap` works.
+        xkb {}
+    }
+
+    touchpad {
+        tap
+        accel-profile "flat"
+        accel-speed 0.5
+        natural-scroll
+        middle-emulation
+    }
+}
+
+spawn-at-startup "waybar"
+spawn-at-startup "wlsunset" "-t" "5000" "-T" "6300" "-l" "-38" "-L" "145"
+spawn-at-startup "fcitx5"
+
+// keep the x11 clipboard in sync for xwayland apps.
+spawn-sh-at-startup "wl-paste --watch sh -c 'wl-paste -n | xsel -ib'"
+
+environment {
+    // input method environment for fcitx5.
+    GTK_IM_MODULE "fcitx"
+    QT_IM_MODULE "fcitx"
+    XMODIFIERS "@im=fcitx"
+}
+
+layout {
+    gaps 4
+    focus-ring {
+        off
+    }
+    border {
+        width 2
+        active-color "#b6a0ff"
+        inactive-color "#444444"
+    }
+}
+
+// ask clients to drop their own decorations
+prefer-no-csd
+
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+binds {
+    // apps
+    Mod+Shift+Return { spawn "foot"; }
+    Mod+P {
+        spawn "j4-dmenu-desktop" "--no-generic" "--dmenu=wmenu -i -f 'monospace 11' -N '#000000' -n '#ffffff' -S '#000000' -s '#b6a0ff'"
+    }
+
+    // niri
+    Mod+Shift+C { close-window; }
+    Mod+Shift+Q { quit; }
+
+    // media
+    Mod+Minus allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_SINK@ 2%-"; }
+    Mod+Equal allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_SINK@ 2%+"; }
+    Mod+0     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_SINK@ toggle"; }
+
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_SINK@ 2%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_SINK@ 2%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_SINK@ toggle"; }
+
+    Mod+Backslash    allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    Mod+BracketLeft  allow-when-locked=true { spawn-sh "playerctl previous"; }
+    Mod+BracketRight allow-when-locked=true { spawn-sh "playerctl next"; }
+
+    XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next"; }
+}

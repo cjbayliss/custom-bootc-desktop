@@ -1,0 +1,47 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 24,
+
+    "modules-left": ["niri/workspaces", "niri/window"],
+    "modules-right": ["pulseaudio", "memory", "network", "custom/load", "clock"],
+
+    "niri/workspaces": {},
+
+    "niri/window": {
+        "max-length": 60
+    },
+
+    "pulseaudio": {
+        "format": "{volume}%",
+        "format-muted": "[MUTED] {volume}%",
+        "tooltip": false
+    },
+
+    "memory": {
+        "interval": 1,
+        "unit": "MiB",
+        "format": "{used:.0f}M/{total:.0f}M ({percentage}%)",
+        "tooltip": false
+    },
+
+    "network": {
+        "interval": 5,
+        "family": "ipv4",
+        "format": "{ipaddr}",
+        "format-disconnected": "",
+        "tooltip": false
+    },
+
+    "custom/load": {
+        "exec": "head -c4 /proc/loadavg",
+        "interval": 1,
+        "tooltip": false
+    },
+
+    "clock": {
+        "format": "{:%e %a %H:%M}",
+        "interval": 1,
+        "tooltip": false
+    }
+}
