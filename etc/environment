@@ -1,0 +1,6 @@
+# input method environment for fcitx5.
+# read by the systemd user manager (environment generator), so niri and
+# everything it spawns inherits these.
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx

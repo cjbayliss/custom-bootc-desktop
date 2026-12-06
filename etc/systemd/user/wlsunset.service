@@ -1,0 +1,11 @@
+[Unit]
+Description=Day/night gamma adjustment
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/wlsunset -t 5000 -T 6300 -l -38 -L 145
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

@@ -31,6 +31,11 @@ RUN dnf -y install \
         xsel \
         xwayland-satellite
 
+# login manager
+RUN dnf -y install \
+        greetd \
+        tuigreet
+
 # wifi firmware
 RUN dnf -y install \
         atheros-firmware \
@@ -51,6 +56,9 @@ RUN dnf -y install \
     && dnf clean all \
     && rm -rf /var/cache
 
+# input method environment for fcitx5 (see etc/environment)
+COPY etc/environment /etc/environment
+
 # systemd-resolved as the mDNS responder: answers <hostname>.local (udp/5353)
 RUN mkdir -p /etc/systemd/resolved.conf.d \
     && printf '[Resolve]\nMulticastDNS=yes\n' > /etc/systemd/resolved.conf.d/90-mdns.conf
@@ -60,7 +68,15 @@ RUN systemctl enable nftables.service
 
 # system-wide niri + waybar config
 COPY etc/niri/config.kdl /etc/niri/config.kdl
+COPY etc/greetd/config.toml /etc/greetd/config.toml
 COPY etc/xdg/waybar/ /etc/xdg/waybar/
+
+# session daemons as systemd user units; waybar.service ships with the
+# waybar package, the rest are ours. --global enables them for every user.
+COPY etc/systemd/user/ /usr/lib/systemd/user/
+RUN systemctl --global enable waybar.service wlsunset.service fcitx5.service clipboard-sync.service
+
+RUN systemctl enable greetd.service
 
 RUN systemctl enable sshd.service
 

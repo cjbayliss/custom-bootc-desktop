@@ -21,20 +21,6 @@ input {
     }
 }
 
-spawn-at-startup "waybar"
-spawn-at-startup "wlsunset" "-t" "5000" "-T" "6300" "-l" "-38" "-L" "145"
-spawn-at-startup "fcitx5"
-
-// keep the x11 clipboard in sync for xwayland apps.
-spawn-sh-at-startup "wl-paste --watch sh -c 'wl-paste -n | xsel -ib'"
-
-environment {
-    // input method environment for fcitx5.
-    GTK_IM_MODULE "fcitx"
-    QT_IM_MODULE "fcitx"
-    XMODIFIERS "@im=fcitx"
-}
-
 layout {
     gaps 4
     focus-ring {
