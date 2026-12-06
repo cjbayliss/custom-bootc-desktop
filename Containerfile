@@ -40,6 +40,12 @@ RUN dnf -y install \
         greetd \
         tuigreet
 
+# unprivileged user greetd runs the greeter as
+RUN mkdir -p /usr/lib/sysusers.d \
+    && printf 'u greeter - "greetd greeter user" /var/lib/greeter /sbin/nologin\n' \
+        > /usr/lib/sysusers.d/greeter-user.conf \
+    && systemd-sysusers /usr/lib/sysusers.d/greeter-user.conf
+
 # wifi firmware
 RUN dnf -y install \
         atheros-firmware \
