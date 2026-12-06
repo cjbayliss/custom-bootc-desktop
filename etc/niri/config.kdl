@@ -43,7 +43,7 @@ window-rule {
 
 binds {
     // apps
-    Mod+Shift+Return { spawn "foot"; }
+    Mod+Shift+Return { spawn "ghostty"; }
     Mod+P {
         spawn "j4-dmenu-desktop" "--no-generic" "--dmenu=wmenu -i -f 'monospace 11' -N '#000000' -n '#ffffff' -S '#000000' -s '#b6a0ff'"
     }

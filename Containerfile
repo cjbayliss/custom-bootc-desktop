@@ -10,11 +10,15 @@ RUN dnf -y install \
         rsync \
         wpa_supplicant
 
+# ghostty is not in fedora repos; enable the COPR and pull it from there
+RUN dnf -y install dnf5-plugins \
+    && dnf -y copr enable scottames/ghostty
+
 # desktop
 RUN dnf -y install \
         fcitx5 \
         fcitx5-gtk \
-        foot \
+        ghostty \
         j4-dmenu-desktop \
         jetbrains-mono-fonts \
         niri \
