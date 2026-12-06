@@ -1,0 +1,19 @@
+[Unit]
+Description=Add the Flathub remote to the per-user flatpak installation
+# flathub only exists in the user installation, so the flatpak CLI resolves
+# plain "flatpak install <app>" to the user installation on its own.
+# The remote can only be configured online, so on failure (no network yet)
+# this retries until it succeeds: whenever the user gets around to setting
+# up networking, flathub shows up within a minute, with no manual step.
+# Requires systemd >= 250 for Restart= on Type=oneshot.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

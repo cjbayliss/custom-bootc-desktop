@@ -35,6 +35,13 @@ RUN dnf -y install \
         xsel \
         xwayland-satellite
 
+# portaudio is a runtime dependency of some third-party programs
+RUN dnf -y install portaudio
+
+# flatpak; the polkit rule in etc/polkit-1/rules.d/ denies all system-wide
+# installs, updates and repo changes so only per-user installs are possible
+RUN dnf -y install flatpak
+
 # login manager
 RUN dnf -y install \
         greetd \
@@ -81,10 +88,13 @@ COPY etc/niri/config.kdl /etc/niri/config.kdl
 COPY etc/greetd/config.toml /etc/greetd/config.toml
 COPY etc/xdg/waybar/ /etc/xdg/waybar/
 
+# flatpak: deny system-wide installs, updates and repo changes
+COPY etc/polkit-1/rules.d/ /etc/polkit-1/rules.d/
+
 # session daemons as systemd user units; waybar.service ships with the
 # waybar package, the rest are ours. --global enables them for every user.
 COPY etc/systemd/user/ /usr/lib/systemd/user/
-RUN systemctl --global enable waybar.service wlsunset.service fcitx5.service clipboard-sync.service
+RUN systemctl --global enable waybar.service wlsunset.service fcitx5.service clipboard-sync.service flathub-remote.service
 
 RUN systemctl enable greetd.service
 
