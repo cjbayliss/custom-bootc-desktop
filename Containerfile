@@ -59,6 +59,7 @@ RUN dnf -y install dnf5-plugins \
     && dnf -y copr enable scottames/ghostty \
     && dnf -y install \
         blueman \
+        darkman \
         fcitx5 \
         fcitx5-gtk \
         ghostty \
@@ -125,7 +126,7 @@ COPY etc/polkit-1/rules.d/ /etc/polkit-1/rules.d/
 # session daemons as systemd user units; waybar.service ships with the
 # waybar package, the rest are ours. --global enables them for every user.
 COPY etc/systemd/user/ /usr/lib/systemd/user/
-RUN systemctl --global enable waybar.service wlsunset.service fcitx5.service clipboard-sync.service flathub-remote.service
+RUN systemctl --global enable waybar.service wlsunset.service fcitx5.service clipboard-sync.service flathub-remote.service darkman.service
 
 RUN systemctl enable greetd.service
 
