@@ -43,6 +43,15 @@ RUN dnf -y install \
     && dnf clean all \
     && rm -rf /var/cache
 
+# noto covers most scripts in use.
+RUN dnf -y install \
+        google-noto-color-emoji-fonts \
+        google-noto-fonts-all \
+        google-noto-sans-cjk-vf-fonts \
+        google-noto-serif-cjk-vf-fonts \
+    && dnf clean all \
+    && rm -rf /var/cache
+
 # ghostty is not in fedora repos; enable the COPR and pull it from there.
 # Do the copr setup and the desktop install in one layer so a change to
 # either only invalidates this one layer.
