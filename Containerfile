@@ -5,6 +5,7 @@ RUN dnf -y install \
         glibc-langpack-en \
         NetworkManager \
         NetworkManager-wifi \
+        bluez \
         nftables \
         openssh-server \
         rsync \
@@ -16,6 +17,7 @@ RUN dnf -y install dnf5-plugins \
 
 # desktop
 RUN dnf -y install \
+        blueman \
         fcitx5 \
         fcitx5-gtk \
         ghostty \
@@ -53,10 +55,11 @@ RUN mkdir -p /usr/lib/sysusers.d \
         > /usr/lib/sysusers.d/greeter-user.conf \
     && systemd-sysusers /usr/lib/sysusers.d/greeter-user.conf
 
-# wifi firmware
+# wifi + bluetooth firmware
 RUN dnf -y install \
         atheros-firmware \
         brcmfmac-firmware \
+        iwlbluetooth-firmware \
         iwlwifi-mvm-firmware \
         mt7xxx-firmware \
         nxpwireless-firmware \
@@ -97,6 +100,8 @@ COPY etc/systemd/user/ /usr/lib/systemd/user/
 RUN systemctl --global enable waybar.service wlsunset.service fcitx5.service clipboard-sync.service flathub-remote.service
 
 RUN systemctl enable greetd.service
+
+RUN systemctl enable bluetooth.service
 
 RUN systemctl enable sshd.service
 
