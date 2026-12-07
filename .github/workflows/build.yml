@@ -3,7 +3,7 @@ name: build-and-publish
 on:
   push:
     branches: [main]
-  # Rebuild weekly so hosts track fresh base-image/package updates
+  # rebuild weekly so hosts track fresh base-image/package updates
   schedule:
     - cron: "23 4 * * 1"
   workflow_dispatch:
@@ -33,24 +33,31 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The registry doubles as the layer cache: --cache-from pulls cached
+      # intermediate layers from the cache repo, --cache-to pushes the new
+      # ones back. Cache entries are keyed per Containerfile instruction,
+      # so a change to one dnf RUN only rebuilds that RUN and everything
+      # after it. GH runners have no persistent disk, so a registry is the
+      # only cache buildah can use here.
       - name: Build image
-        id: build
-        uses: redhat-actions/buildah-build@v3
-        with:
-          containerfiles: ./Containerfile
-          # repository name is already lowercase, as ghcr.io requires
-          image: ${{ github.repository }}
-          tags: |
-            latest
-            44
-            sha-${{ steps.meta.outputs.sha }}
-          arch: amd64
-          squash: false
+        env:
+          CACHE_IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}/buildcache
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}
+          SHA: ${{ steps.meta.outputs.sha }}
+        run: |
+          podman build \
+            --cache-from "${CACHE_IMAGE}" \
+            --cache-to "${CACHE_IMAGE}" \
+            --tag "${IMAGE}:latest" \
+            --tag "${IMAGE}:45" \
+            --tag "${IMAGE}:sha-${SHA}" \
+            --file Containerfile .
 
       - name: Push to GHCR
-        id: push
-        uses: redhat-actions/push-to-registry@v3
-        with:
-          image: ${{ steps.build.outputs.image }}
-          tags: ${{ steps.build.outputs.tags }}
-          registry: ${{ env.REGISTRY }}
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}
+          SHA: ${{ steps.meta.outputs.sha }}
+        run: |
+          podman push "${IMAGE}:latest"
+          podman push "${IMAGE}:45"
+          podman push "${IMAGE}:sha-${SHA}"
